@@ -148,3 +148,29 @@
     @apply transition-all duration-300 hover:scale-[1.03] hover:shadow-[var(--shadow-glow)];
   }
 }
+
+.startup-splash {
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+
+.startup-brand {
+  animation: startup-reveal 600ms ease-out both;
+}
+
+.startup-progress {
+  animation: startup-sweep 1400ms ease-in-out infinite;
+}
+
+@keyframes startup-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes startup-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startup-brand, .startup-progress { animation: none; }
+}

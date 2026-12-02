@@ -4,7 +4,9 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { AppProvider } from '@/context/AppContext';
+import { AppProvider, useAppContext } from '@/context/AppContext';
+import { useStartupReady } from '@/hooks/useStartupReady';
+import StartupSplash from '@/components/StartupSplash';
 import Index from './pages/Index';
 import Movies from './pages/Movies';
 import Series from './pages/Series';
@@ -41,7 +43,13 @@ const AuthRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-const AppRoutes = () => (
+const AppRoutes = () => {
+  const { loading, user } = useAuth();
+  const { isAppReady } = useAppContext();
+  const startupFinished = useStartupReady(!loading && (!user || isAppReady));
+  if (!startupFinished) return <StartupSplash />;
+
+  return (
   <Routes>
     <Route
       path="/auth"
@@ -149,7 +157,8 @@ const AppRoutes = () => (
     />
     <Route path="*" element={<NotFound />} />
   </Routes>
-);
+  );
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

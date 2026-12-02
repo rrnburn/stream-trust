@@ -51,6 +51,7 @@ interface AppState {
   getResume: (mediaId: string) => ResumeInfo | null;
   clearResume: (mediaId: string) => Promise<void>;
   loadingSources: boolean;
+  isAppReady: boolean;
   parsedMedia: MediaItem[];
   parsePlaylist: (source: IPTVSource) => Promise<void>;
   parsingPlaylist: boolean;
@@ -83,6 +84,7 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
   // Map of seriesId -> last episode media_id played
   const [seriesLastEpisode, setSeriesLastEpisode] = useState<Record<string, string>>({});
   const [loadingSources, setLoadingSources] = useState(true);
+  const [isAppReady, setIsAppReady] = useState(false);
   const [parsedMedia, setParsedMedia] = useState<MediaItem[]>([]);
   const [parsingPlaylist, setParsingPlaylist] = useState(false);
   const [epgPrograms, setEpgPrograms] = useState<EpgProgram[]>([]);
@@ -144,6 +146,7 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
       // Show the first slice immediately, then hydrate the rest in idle chunks
       const FIRST = 300;
       setParsedMedia(rows.slice(0, FIRST).map(toItem));
+      setIsAppReady(true);
       if (rows.length > FIRST) {
         const idle = (cb: () => void) =>
           (window as any).requestIdleCallback ? (window as any).requestIdleCallback(cb, { timeout: 500 }) : setTimeout(cb, 16);
@@ -152,6 +155,9 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
       logger.info('AppContext', `Loaded ${rows.length} media items from local DB`);
     } catch (e) {
       logger.error('AppContext', 'Local media load error', { error: String(e) });
+    } finally {
+      // Empty libraries and failed loads must still let users reach Sources/Logs.
+      setIsAppReady(true);
     }
   }, []);
 
@@ -460,6 +466,7 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
         getResume,
         clearResume,
         loadingSources,
+        isAppReady,
         parsedMedia,
         parsePlaylist,
         parsingPlaylist,
@@ -484,6 +491,7 @@ const CloudAppProvider = ({ children }: { children: ReactNode }) => {
   const [watchHistory, setWatchHistory] = useState<WatchHistoryEntry[]>([]);
   const [seriesLastEpisode, setSeriesLastEpisode] = useState<Record<string, string>>({});
   const [loadingSources, setLoadingSources] = useState(false);
+  const [isAppReady, setIsAppReady] = useState(false);
   const [parsedMedia, setParsedMedia] = useState<MediaItem[]>([]);
   const [parsingPlaylist, setParsingPlaylist] = useState(false);
   const [epgPrograms, setEpgPrograms] = useState<EpgProgram[]>([]);
@@ -569,10 +577,13 @@ const CloudAppProvider = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   useEffect(() => {
-    loadSources();
-    loadFavorites();
-    loadHistory();
-    loadParsedMedia();
+    let active = true;
+    void Promise.allSettled([
+      loadSources(), loadFavorites(), loadHistory(), loadParsedMedia(),
+    ]).then(() => {
+      if (active) setIsAppReady(true);
+    });
+    return () => { active = false; };
   }, [loadSources, loadFavorites, loadHistory, loadParsedMedia]);
 
   const addSource = async (source: Omit<IPTVSource, 'id' | 'created_at'>) => {
@@ -779,6 +790,7 @@ const CloudAppProvider = ({ children }: { children: ReactNode }) => {
         getResume,
         clearResume,
         loadingSources,
+        isAppReady,
         parsedMedia,
         parsePlaylist,
         parsingPlaylist,

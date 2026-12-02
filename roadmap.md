@@ -1,5 +1,8 @@
 # Remaining jobs
 
+- [x] Job 11: Cinematic startup loading screen with initial-readiness gate, reduced-motion support, and five-second safeguard; four startup tests passed and phone/desktop browser startup verified without runtime errors.
+- [ ] Job 11 Android verification: Confirm startup with the saved phone library after rebuilding; requires Robbie's device.
+
 - [x] Replace native Xtream XMLTV transfers with bounded JSON EPG requests; 11 focused tests cover parsing, channel matching, timeouts, and partial failures. Preview compilation passed.
 - [ ] Verify JSON guide on a rebuilt Android app; requires Robbie's device and provider connection.
 

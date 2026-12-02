@@ -27,6 +27,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           channel_id: string
@@ -68,6 +69,7 @@ export type Database = {
           media_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -95,6 +97,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           epg_url?: string | null
@@ -135,6 +138,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -181,6 +185,7 @@ export type Database = {
           user_id: string
           watched_at: string
         }
+        ComputedFields: never
         Insert: {
           duration_seconds?: number
           id?: string

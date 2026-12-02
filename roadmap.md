@@ -1,5 +1,8 @@
 # Remaining jobs
 
+- [x] Replace native Xtream XMLTV transfers with bounded JSON EPG requests; 11 focused tests cover parsing, channel matching, timeouts, and partial failures. Preview compilation passed.
+- [ ] Verify JSON guide on a rebuilt Android app; requires Robbie's device and provider connection.
+
 - [x] Implement optional secret-based Android test signing and validated increasing build versions; missing secret preserves existing builds with a warning.
 - [ ] Enable stable signing: Robbie must add ANDROID_DEBUG_KEYSTORE_BASE64 in GitHub Actions; private key generation/backup stays on his computer.
 - [x] Stop old Live TV audio and delayed playback callbacks when changing channels; retain the existing per-channel player key.

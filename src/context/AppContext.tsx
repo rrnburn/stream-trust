@@ -89,6 +89,7 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
   const [parsingEpg, setParsingEpg] = useState(false);
   const [autoEpgUrl, setAutoEpgUrl] = useState<string>('');
   const parseEpgRef = useRef<((s: IPTVSource) => Promise<void>) | null>(null);
+  const epgBusyRef = useRef(false);
 
   const reload = useCallback(async () => {
     setLoadingSources(true);
@@ -261,10 +262,6 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
             logger.warn('EPG', 'Failed to persist auto EPG URL', { error: String(err) });
           }
         }
-        if (source.epg_url) {
-          const s = source;
-          setTimeout(() => { void parseEpgRef.current?.(s); }, 1500);
-        }
         await db.insertParsedMedia(
           source.id,
           result.items.map((i) => ({
@@ -272,6 +269,11 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
             sourceName: source.name,
           })),
         );
+        // JSON EPG needs the channel stream IDs to be saved first.
+        if (source.type === 'xtream' || source.epg_url) {
+          const s = source;
+          setTimeout(() => { void parseEpgRef.current?.(s); }, 1500);
+        }
         const parts = [];
         if (result.channels) parts.push(`${result.channels} channels`);
         if (result.movies) parts.push(`${result.movies} movies`);
@@ -296,24 +298,60 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
 
   const parseEpg = async (source: IPTVSource) => {
     const url = source.epg_url || autoEpgUrl;
-    if (!url) {
+    if (epgBusyRef.current) return;
+    if (source.type !== 'xtream' && !url) {
       toast.error('No EPG URL available for this source');
       return;
     }
 
+    epgBusyRef.current = true;
     setParsingEpg(true);
     try {
       const db = await getLocalDb();
+      const { CapacitorHttp } = await import('@capacitor/core');
+      const { EPG_USER_AGENT, loadXtreamEpg, withEpgTimeout } = await import('@/lib/xtreamEpg');
+      if (source.type === 'xtream') {
+        logger.info('EPG', 'Loading Xtream JSON guide', { sourceId: source.id });
+        const cached = await db.getEpgPrograms();
+        const merge = (programs: import('@/lib/epgParser').LocalEpgProgram[]) => {
+          const updated = new Set(programs.map((p) => p.channel_id));
+          return [
+            ...cached.filter((p: EpgProgram) => p.source_id !== source.id || !updated.has(p.channel_id)),
+            ...programs.map((p) => ({ ...p, source_id: source.id })),
+          ];
+        };
+        let lastPaint = 0;
+        const result = await loadXtreamEpg(source, await db.getSourceChannels(source.id), (requestUrl) =>
+          CapacitorHttp.request({
+            method: 'GET', url: requestUrl, responseType: 'json',
+            headers: { 'User-Agent': EPG_USER_AGENT, Accept: 'application/json' },
+            connectTimeout: 5000, readTimeout: 8000,
+          }), (programs) => {
+            if (Date.now() - lastPaint > 1000) {
+              setEpgPrograms(merge(programs));
+              lastPaint = Date.now();
+            }
+          });
+        logger.info('EPG', 'Xtream JSON guide finished', {
+          programs: result.programs.length, completed: result.completed, failed: result.failed, skipped: result.skipped,
+        });
+        if (!result.programs.length) {
+          if (result.failed || result.skipped) throw new Error('Guide requests failed or timed out; existing guide retained');
+          toast.info('Provider returned no upcoming programs');
+          return;
+        }
+        // Retain cached listings for channels that failed or were not reached.
+        const merged = merge(result.programs).filter((p) => p.source_id === source.id);
+        await db.replaceEpgPrograms(source.id, merged.map((p) => ({ ...p, description: p.description || '', category: '' })));
+        setEpgPrograms(await db.getEpgPrograms());
+        if (result.failed || result.skipped) toast.info(`Loaded ${result.programs.length} programs; some channels are unavailable`);
+        else toast.success(`Loaded ${result.programs.length} programs`);
+        return;
+      }
       const { parseXmlTvLocal } = await getEpgParser();
-      logger.info('EPG', `📥 Downloading EPG from: ${url}`);
-
-      // Wrap in a hard JavaScript timeout so it can NEVER hang indefinitely
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('EPG download timed out (file exceeds mobile limit)')), 30000);
-      });
+      logger.info('EPG', 'Downloading XMLTV guide', { sourceId: source.id });
 
       // Native HTTP avoids WebView CORS / cleartext blocks on provider EPG URLs.
-      const { CapacitorHttp } = await import('@capacitor/core');
       const httpPromise = CapacitorHttp.request({
         method: 'GET',
         url,
@@ -327,14 +365,14 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
         readTimeout: 30000,
       });
 
-      const res = await Promise.race([httpPromise, timeoutPromise]);
+      const res = await withEpgTimeout(httpPromise, 30000);
 
       if (res.status >= 400) throw new Error(`HTTP ${res.status}`);
 
       let xml = typeof res.data === 'string' ? res.data : String(res.data ?? '');
-      const maxSize = 120 * 1024 * 1024;
+      const maxSize = 15 * 1024 * 1024;
       if (xml.length > maxSize) {
-        throw new Error('EPG file too large (>120MB). Consider using a smaller EPG source.');
+        throw new Error('XMLTV guide exceeds the 15MB mobile limit. Use a smaller guide or an Xtream source.');
       }
       logger.info('EPG', `Downloaded EPG file: ${(xml.length / 1024).toFixed(1)} KB`);
 
@@ -401,6 +439,7 @@ const LocalAppProvider = ({ children }: { children: ReactNode }) => {
         toast.error(`Failed to parse EPG: ${message}`);
       }
     } finally {
+      epgBusyRef.current = false;
       setParsingEpg(false);
     }
   };

@@ -6,3 +6,4 @@
 - Android test signing reads a persistent keystore from CI secrets, never source control; production signing stays separate to protect release identity.
 - Android CI version codes use a validated offset plus workflow run number; raise the offset before resetting the workflow counter to preserve upgrade order.
 - Playback teardown cancels initialization timers/listeners and stops the captured media element before clearing its source, preventing stale sessions from restarting audio.
+- Native Xtream EPG uses bounded, timeout-guarded per-channel JSON requests from SQLite channel IDs, preserves cached listings on partial failures, and never falls back to bulk XMLTV; large bridge transfers can exhaust Android memory. Web EPG retains its cloud path.

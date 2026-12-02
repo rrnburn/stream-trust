@@ -265,6 +265,16 @@ export async function getParsedMedia() {
   return res.values || [];
 }
 
+/** EPG loading needs only this source's channels, not the entire catalog. */
+export async function getSourceChannels(sourceId: string): Promise<MediaRow[]> {
+  const d = await initLocalDb();
+  const res = await d.query(
+    "SELECT id, title, source_id, category, stream_url, tvg_id FROM parsed_media WHERE source_id = ? AND category = 'channel' ORDER BY title ASC",
+    [sourceId],
+  );
+  return (res.values || []) as MediaRow[];
+}
+
 /** Query the full on-device catalog, returning only one page and a lookahead row. */
 export async function searchMediaLocal(query: string, category: SearchCategory, offset = 0) {
   const d = await initLocalDb();

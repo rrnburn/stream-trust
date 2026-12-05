@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '@/components/AppLayout';
 import TVGuide from '@/components/TVGuide';
 import VideoPlayer from '@/components/VideoPlayer';
 import { useMedia, useAppContext } from '@/context/AppContext';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { CalendarDays, Search, ListFilter } from 'lucide-react';
 
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -13,9 +14,29 @@ const EPGGuide = () => {
   const media = useMedia();
   const { epgPrograms, parsingEpg } = useAppContext();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [epgOnly, setEpgOnly] = useState(false);
   const [playing, setPlaying] = useState<{ title: string; src: string; poster: string } | null>(null);
+  const allChannels = useMemo(() => media.filter((m) => m.category === 'channel'), [media]);
+  const groups = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const channel of allChannels) {
+      const group = channel.group || 'Uncategorized';
+      counts.set(group, (counts.get(group) || 0) + 1);
+    }
+    return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [allChannels]);
+  const requestedGroup = params.get('group');
+  const selectedGroup = groups.some(([group]) => group === requestedGroup) ? requestedGroup : null;
+  const selectGroup = (group: string | null) => {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (group === null) next.delete('group');
+      else next.set('group', group);
+      return next;
+    }, { replace: true });
+  };
 
   // Build set of channel keys that have at least one EPG program
   const channelsWithEpg = useMemo(() => {
@@ -27,7 +48,9 @@ const EPGGuide = () => {
   }, [epgPrograms]);
 
   const channels = useMemo(() => {
-    let all = media.filter((m) => m.category === 'channel');
+    let all = selectedGroup === null
+      ? allChannels
+      : allChannels.filter((c) => (c.group || 'Uncategorized') === selectedGroup);
     if (epgOnly) {
       all = all.filter(
         (c) =>
@@ -39,7 +62,7 @@ const EPGGuide = () => {
     if (!search) return all;
     const q = search.toLowerCase();
     return all.filter((c) => c.title.toLowerCase().includes(q));
-  }, [media, epgOnly, channelsWithEpg, search]);
+  }, [allChannels, selectedGroup, epgOnly, channelsWithEpg, search]);
 
   const handleChannelSelect = (channel: { id: string; title: string; poster: string; streamUrl?: string }) => {
     if (channel.streamUrl) {
@@ -74,7 +97,7 @@ const EPGGuide = () => {
         )}
 
         <div className="flex items-center gap-2">
-          <div className="relative max-w-xs flex-1">
+          <div className="relative max-w-xs min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
             <Input
               placeholder="Filter channels..."
@@ -83,7 +106,9 @@ const EPGGuide = () => {
               className="pl-9 bg-secondary border-border"
             />
           </div>
-          <button
+          <Button
+            variant="outline"
+            aria-pressed={epgOnly}
             onClick={() => setEpgOnly((v) => !v)}
             title={epgOnly ? 'Showing channels with EPG only — click to show all' : 'Show only channels with EPG'}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-md border text-sm font-medium transition-colors shrink-0 ${
@@ -94,15 +119,39 @@ const EPGGuide = () => {
           >
             <ListFilter className="w-4 h-4" />
             EPG only
-          </button>
+          </Button>
         </div>
 
-        <TVGuide
+        <div role="group" aria-label="Channel groups" className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <Button
+            variant={selectedGroup === null ? 'default' : 'secondary'}
+            className="shrink-0 rounded-full"
+            aria-pressed={selectedGroup === null}
+            onClick={() => selectGroup(null)}
+          >
+            All <span className="text-xs tabular-nums">({allChannels.length})</span>
+          </Button>
+          {groups.map(([group, count]) => (
+            <Button
+              key={group}
+              variant={selectedGroup === group ? 'default' : 'secondary'}
+              className="shrink-0 rounded-full"
+              aria-pressed={selectedGroup === group}
+              onClick={() => selectGroup(group)}
+            >
+              {group} <span className="text-xs tabular-nums">({count})</span>
+            </Button>
+          ))}
+        </div>
+
+        {allChannels.length > 0 && channels.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">No channels match these filters</p>
+        ) : <TVGuide
           channels={channels}
           programs={epgPrograms}
           loading={parsingEpg}
           onChannelSelect={handleChannelSelect}
-        />
+        />}
       </div>
     </AppLayout>
   );

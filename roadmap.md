@@ -1,5 +1,8 @@
 # Remaining jobs
 
+- [x] EPG category filters: Provider-group pills with counts, combined search/EPG-only filtering, and URL selection; three focused tests passed and empty-library phone/desktop layout checked.
+- [ ] EPG category filter Android verification: Try group selection with the phone's saved channel library; preview has no local channels.
+
 - [x] Job 12: Light, Dark, and System theme controls with saved preference, semantic palettes, and native status-bar synchronization; two theme tests plus phone/desktop browser checks passed.
 - [ ] Job 12 Android verification: Confirm theme switching and persistence after rebuilding; requires Robbie's device.
 

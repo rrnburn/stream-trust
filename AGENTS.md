@@ -8,3 +8,4 @@
 - Playback teardown cancels initialization timers/listeners and stops the captured media element before clearing its source, preventing stale sessions from restarting audio.
 - Native Xtream EPG uses bounded, timeout-guarded per-channel JSON requests from SQLite channel IDs, preserves cached listings on partial failures, and never falls back to bulk XMLTV; large bridge transfers can exhaust Android memory. Web EPG retains its cloud path.
 - Startup gates route mounting once on authentication and initial library readiness, with a five-second watchdog; native readiness follows the first catalog slice, never full hydration or guide refreshes, to avoid empty-state flashes without trapping users.
+- TV Guide group selection uses the URL and provider channel groups, combining with search and EPG-only filters without changing guide fetches; this keeps filtering local and navigation restorable.

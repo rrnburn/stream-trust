@@ -7,7 +7,21 @@
     <title>Streaminstuff</title>
     <meta name="description" content="M3U and Xtream player">
     <meta name="author" content="Lovable" />
-    <meta name="theme-color" content="#0f1318" />
+    <meta name="theme-color" content="#0a0812" />
+    <script>
+      (() => {
+        let preference = 'dark';
+        try {
+          preference = localStorage.getItem('streaminstuff-theme') || 'dark';
+        } catch {}
+        const dark = preference === 'system'
+          ? window.matchMedia('(prefers-color-scheme: dark)').matches
+          : preference !== 'light';
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#0a0812' : '#faf9fd';
+      })();
+    </script>
     <link rel="apple-touch-icon" href="/pwa-192x192.png" />
 
     <!-- TODO: Update og:title to match your application name -->

@@ -6,6 +6,54 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+    --background: 260 33% 98%;
+    --foreground: 260 30% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 260 30% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 260 30% 12%;
+
+    --primary: 263 70% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 260 25% 94%;
+    --secondary-foreground: 260 25% 20%;
+
+    --muted: 260 20% 94%;
+    --muted-foreground: 260 10% 40%;
+
+    --accent: 258 75% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 260 18% 86%;
+    --input: 260 18% 86%;
+    --ring: 263 70% 50%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 260 30% 96%;
+    --sidebar-foreground: 260 20% 25%;
+    --sidebar-primary: 263 70% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 260 25% 91%;
+    --sidebar-accent-foreground: 260 25% 20%;
+    --sidebar-border: 260 18% 86%;
+    --sidebar-ring: 263 70% 50%;
+
+    --gradient-hero: linear-gradient(135deg, hsl(263 70% 50% / 0.12), hsl(260 33% 98% / 0.9));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(260 25% 96%));
+    --shadow-glow: 0 0 30px hsl(263 70% 50% / 0.12);
+    --shadow-card: 0 8px 32px hsl(260 30% 20% / 0.1);
+  }
+
+  .dark {
+    color-scheme: dark;
     --background: 260 25% 5%;
     --foreground: 260 15% 95%;
 
@@ -34,8 +82,6 @@
     --input: 260 14% 18%;
     --ring: 263 70% 58%;
 
-    --radius: 0.75rem;
-
     --sidebar-background: 260 22% 7%;
     --sidebar-foreground: 260 12% 85%;
     --sidebar-primary: 263 70% 58%;
@@ -49,11 +95,6 @@
     --gradient-card: linear-gradient(180deg, hsl(260 20% 11%), hsl(260 20% 7%));
     --shadow-glow: 0 0 30px hsl(263 70% 58% / 0.15);
     --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.4);
-  }
-
-  .dark {
-    --background: 260 25% 5%;
-    --foreground: 260 15% 95%;
   }
 }
 

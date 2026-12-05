@@ -16,6 +16,7 @@ import {
   CalendarDays,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import ThemeSelector from '@/components/ThemeSelector';
 import { useMedia } from '@/context/AppContext';
 import { useEffect, useMemo, useState } from 'react';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
@@ -182,6 +183,7 @@ const AppSidebar = () => {
       </nav>
 
       <div className="p-4 lg:px-6 border-t border-sidebar-border space-y-3 shrink-0">
+        <ThemeSelector compact />
         {user && <p className="text-xs text-muted-foreground truncate hidden lg:block">{user.email}</p>}
         <button
           onClick={signOut}

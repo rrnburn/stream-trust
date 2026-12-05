@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { useAuth } from '@/context/AuthContext';
+import ThemeSelector from '@/components/ThemeSelector';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -73,7 +74,10 @@ const MobileShell = () => {
             <SheetTitle>Settings</SheetTitle>
             <SheetDescription>{user?.email ?? 'Local profile'}</SheetDescription>
           </SheetHeader>
-          <div className="mt-6 space-y-2">
+          <div className="mt-6 border-b border-border/60 pb-5">
+            <ThemeSelector />
+          </div>
+          <div className="mt-5 space-y-2">
             {settingsLinks.map((l) => (
               <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50 active:bg-secondary">
                 <span className="w-10 h-10 rounded-lg bg-primary/15 text-primary flex items-center justify-center"><l.icon className="w-5 h-5" /></span>

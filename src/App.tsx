@@ -2,11 +2,13 @@ import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from 'next-themes';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { AppProvider, useAppContext } from '@/context/AppContext';
 import { useStartupReady } from '@/hooks/useStartupReady';
 import StartupSplash from '@/components/StartupSplash';
+import ThemeSync from '@/components/ThemeSync';
 import Index from './pages/Index';
 import Movies from './pages/Movies';
 import Series from './pages/Series';
@@ -162,17 +164,20 @@ const AppRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <AppProvider>
-            <Toaster />
-            <Sonner />
-            <AppRoutes />
-          </AppProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem storageKey="streaminstuff-theme">
+      <TooltipProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <AppProvider>
+              <ThemeSync />
+              <Toaster />
+              <Sonner />
+              <AppRoutes />
+            </AppProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

@@ -1,5 +1,8 @@
 # Remaining jobs
 
+- [x] Job 12: Light, Dark, and System theme controls with saved preference, semantic palettes, and native status-bar synchronization; two theme tests plus phone/desktop browser checks passed.
+- [ ] Job 12 Android verification: Confirm theme switching and persistence after rebuilding; requires Robbie's device.
+
 - [x] Job 11: Cinematic startup loading screen with initial-readiness gate, reduced-motion support, and five-second safeguard; four startup tests passed and phone/desktop browser startup verified without runtime errors.
 - [ ] Job 11 Android verification: Confirm startup with the saved phone library after rebuilding; requires Robbie's device.
 
